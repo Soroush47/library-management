@@ -42,6 +42,7 @@
     --color-bg1: var(--bg1);
     --color-fg1: var(--fg1);
     --color-fg2: var(--fg2);
+    --color-bg-add: var(--bg-add);
 }
 
 :root {
@@ -79,11 +80,21 @@
     --sidebar-ring: oklch(0.708 0 0);
     --bg1: #2b2b2b;
     --fg1: #e0e0e0;
-    --fg2: #dc74aecc;
+    --fg2: #dc74adee;
+    --bg-add: #25a590;
+}
+
+#root {
+    margin: auto;
+    max-width: 1200px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
+    --background: #0a0a0a;
     --foreground: oklch(0.985 0 0);
     --card: oklch(0.205 0 0);
     --card-foreground: oklch(0.985 0 0);
