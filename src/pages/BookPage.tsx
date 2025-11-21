@@ -6,6 +6,9 @@ import { Pencil, Trash2 } from "lucide-react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useDispatch, useSelector } from "react-redux";
+import { librarySelector } from "@/app/store";
+import { deleteBook, editBook } from "@/features/librarySlice";
 
 const bookSchema = z.object({
     title: z.string().min(1, "Title is required"),
@@ -19,17 +22,23 @@ const bookSchema = z.object({
 
 type FormFields = z.infer<typeof bookSchema>;
 
-function BookPage({ libraries, editBookHandler, deleteBookHandler }) {
-    const { libraryId, id } = useParams();
+type RouterParams = { libraryId: string; id: string };
+
+function BookPage() {
+    const libraries = useSelector(librarySelector);
+    const dispatch = useDispatch();
+    const { libraryId, id } = useParams<RouterParams>()!;
     const navigate = useNavigate();
-    const bookItems = libraries[libraryId]?.books[id] ?? {
+    if (libraryId === undefined || id === undefined)
+        return <h1>params are not allowed</h1>;
+    const bookItems = libraries[Number(libraryId)]?.books[Number(id)] ?? {
         title: "",
         author: "",
         year: "",
         pages: "",
     };
     const [book, setBook] = useState({ ...bookItems });
-    console.log({ book });
+    // console.log({ book });
     const {
         register,
         handleSubmit,
@@ -40,30 +49,34 @@ function BookPage({ libraries, editBookHandler, deleteBookHandler }) {
         defaultValues: { ...book },
     });
 
+    const fields: (keyof FormFields)[] = ["title", "author", "year", "pages"];
     useEffect(() => {
         window.scrollTo({ top: 0 });
         console.log("book useEffect");
         setBook({ ...bookItems });
-        for (let key of Object.keys(bookItems)) {
+        console.log(bookItems);
+        // const fields: Array<keyof FormFields> = ["title", "author", "year", "pages"];
+
+        for (let key of fields) {
             setValue(key, bookItems[key]);
-            console.log({ key: bookItems[key] });
+            console.log({ key });
+            // console.log({ key: bookItems[key] });
         }
-    }, [libraries[libraryId]?.books[id]]);
+    }, [libraries[Number(libraryId)]?.books[Number(id)]]);
 
     const onSubmit: SubmitHandler<FormFields> = data => {
         console.log({ data });
-        editBookHandler(data, id, libraryId);
+        dispatch(editBook({ data, id, libraryId }));
+        // editBook(data, id, libraryId);
         navigate(`/libraries/${libraryId}`);
     };
 
+    const deleteBookHandler = (id: string, libraryId: string) => {
+        dispatch(deleteBook({ id, libraryId }));
+        navigate(`/libraries/${libraryId}`);
+    };
     console.log(errors);
 
-    const addHandler = e => {
-        const name = e.target.name;
-        const value = e.target.value;
-        setBook(book => ({ ...book, [name]: value }));
-    };
-    console.log({ book });
     return (
         <div>
             <Button
@@ -76,19 +89,20 @@ function BookPage({ libraries, editBookHandler, deleteBookHandler }) {
             </Button>
             <div className="flex justify-between justify-self-center items-center w-9/10">
                 <div>
-                    {Object.keys(book).map((item, index) => (
-                        item !== "id" && item !== "image" && <p className="text-fg1 text-xl mb-3" key={index}>
-                            <span className="text-fg2 font-bold">
-                                {item[0].toUpperCase() + item.slice(1) + ":"}
-                            </span>{" "}
-                            {book[item]}
-                        </p>
-                    ))}
+                    {Object.keys(book).map(
+                        (item, index) =>
+                            item !== "id" &&
+                            item !== "image" && (
+                                <p className="text-fg1 text-xl mb-3" key={index}>
+                                    <span className="text-fg2 font-bold">
+                                        {item[0].toUpperCase() + item.slice(1) + ":"}
+                                    </span>{" "}
+                                    {book[item]}
+                                </p>
+                            )
+                    )}
                     <Button
-                        onClick={() => {
-                            deleteBookHandler(id, libraryId);
-                            navigate(`/libraries/${libraryId}`);
-                        }}
+                        onClick={() => deleteBookHandler(id, libraryId)}
                         variant="destructive"
                         className="mt-10"
                     >
@@ -102,19 +116,21 @@ function BookPage({ libraries, editBookHandler, deleteBookHandler }) {
                     Edit
                 </legend>
                 <form onSubmit={handleSubmit(onSubmit)} className="mt-5">
-                    {Object.keys(book).map((item, index) => (
-                         item !== "id" && item !== "image" && <Input
-                            {...register(item)}
+                    {fields.map((fieled, index) => (
+                        // fieled !== "id" &&
+                        // fieled !== "image" && (
+                        <Input
+                            {...register(fieled)}
                             key={index}
                             type={
-                                item === "title"
+                                fieled === "title"
                                     ? "text"
-                                    : item === "author"
+                                    : fieled === "author"
                                     ? "text"
                                     : "number"
                             }
-                            placeholder={`${item[0]?.toUpperCase()}${item?.slice(1)}`}
-                            // value={book[item] ?? ""}
+                            placeholder={`${fieled[0]?.toUpperCase()}${fieled?.slice(1)}`}
+                            // value={book[fieled] ?? ""}
                             className="bg-neutral-600 text-fg1 w-50  border-none mb-3"
                         />
                     ))}

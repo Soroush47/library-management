@@ -10,9 +10,19 @@ import {
     CardTitle,
 } from "./ui/card";
 
-function BookCard({ data: { title, author, year, pages }, id, deleteHandler }) {
+type BookCardProps = {
+    data: {
+        title: string;
+        author: string;
+    };
+    id: number;
+    deleteHandler: (id: number) => void;
+    children: React.ReactNode;
+};
+
+function BookCard({ data: { title, author }, id, deleteHandler }: BookCardProps) {
     const navigate = useNavigate();
-    
+
     // console.log({ id, name });
     return (
         <Card className="bg-bg1 w-55 h-max rounded-sm border-none gap-14 py-4">

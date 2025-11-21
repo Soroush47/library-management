@@ -95,6 +95,9 @@ import { librarySelector } from "./app/store";
 //     },
 // ];
 
+// type Book = { title: string; author: string; year: string; pages: string };
+// type Lib = { title: string; address: string; books?: Book[] };
+
 function App() {
     const libraries = useSelector(librarySelector);
 
@@ -104,69 +107,46 @@ function App() {
         return console.log("unmount 2");
     }, [libraries]);
 
+    // const addBookHandler = (book: Book, libraryId: number) => {
+    //     const newLibrary = { ...libraries[libraryId] };
+    //     newLibrary.books && newLibrary.books.push(book);
+    //     const newLibraries = libraries.map((lib: Lib, i: number) =>
+    //         i === +libraryId ? { ...lib, books: newLibrary.books || [book] } : lib
+    //     );
+    //     console.log(newLibraries);
+    //     setLibraries(newLibraries);
+    // };
 
-    const addBookHandler = (book, libraryId) => {
-        const newLibrary = { ...libraries[libraryId] };
-        newLibrary.books && newLibrary.books.push(book);
-        const newLibraries = libraries.map((lib, i) =>
-            i === +libraryId ? { ...lib, books: newLibrary.books || [book] } : lib
-        );
-        console.log(newLibraries);
-        setLibraries(newLibraries);
-    };
+    // const editBookHandler = (data: Book, id: number, libraryId: number) => {
+    //     const newLibrary = { ...libraries[libraryId] };
+    //     newLibrary.books[id] = { ...data };
+    //     setLibraries((libraries: Lib[]) =>
+    //         libraries.map((library, index) =>
+    //             index === +libraryId ? newLibrary : library
+    //         )
+    //     );
+    // };
 
-    const editBookHandler = (data, id, libraryId) => {
-        const newLibrary = { ...libraries[libraryId] };
-        newLibrary.books[id] = { ...data };
-        setLibraries(libraries =>
-            libraries.map((library, index) =>
-                index === +libraryId ? newLibrary : library
-            )
-        );
-    };
-
-    const deleteBookHandler = (id, libraryId) => {
-        console.log({ id, libraryId });
-        const newLibrary = { ...libraries[libraryId] };
-        newLibrary.books = newLibrary.books.filter((book, index) => id != index);
-        setLibraries(libraries =>
-            libraries.map((library, index) =>
-                index === +libraryId ? newLibrary : library
-            )
-        );
-    };
+    // const deleteBookHandler = (id: number, libraryId: number) => {
+    //     console.log({ id, libraryId });
+    //     const newLibrary = { ...libraries[libraryId] };
+    //     newLibrary.books = newLibrary.books.filter(
+    //         (book: Book, index: number) => id != index
+    //     );
+    //     setLibraries((libraries: Lib[]) =>
+    //         libraries.map((library, index) =>
+    //             index === +libraryId ? newLibrary : library
+    //         )
+    //     );
+    // };
 
     return (
         <Layout>
             <Routes>
                 <Route path="/" element={<Navigate to="/libraries" replace />} />
-                <Route
-                    path="libraries"
-                    element={
-                        <LibrariesPage
-                            data={libraries}
-                        />
-                    }
-                />
-                <Route
-                    path="libraries/:id"
-                    element={
-                        <LibraryPage
-                            libraries={libraries}
-                            addBookHandler={addBookHandler}
-                        />
-                    }
-                />
-                <Route
-                    path="libraries/:libraryId/:id"
-                    element={
-                        <BookPage
-                            libraries={libraries}
-                            editBookHandler={editBookHandler}
-                            deleteBookHandler={deleteBookHandler}
-                        />
-                    }
-                />
+                <Route path="libraries" element={<LibrariesPage data={libraries} />} />
+                <Route path="libraries/:id" element={<LibraryPage />} />
+                <Route path="libraries/:libraryId/:id" element={<BookPage />} />
             </Routes>
         </Layout>
     );

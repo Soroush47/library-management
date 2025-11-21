@@ -10,7 +10,7 @@ import {
     CardTitle,
 } from "./ui/card";
 import { useDispatch } from "react-redux";
-import { deleteLibrary } from "@/features/lilbrarySlice";
+import { deleteLibrary } from "@/features/librarySlice";
 import { TableOfContents } from "lucide-react";
 
 function LibraryCard({ data: { name, address }, id }) {

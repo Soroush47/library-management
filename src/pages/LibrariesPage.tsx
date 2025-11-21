@@ -7,7 +7,7 @@ import LibraryCard from "../components/LibraryCard";
 import { LibraryBig, MapPin, Plus, Search } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { addLibrary } from "@/features/lilbrarySlice";
+import { addLibrary } from "@/features/librarySlice";
 
 function LibrariesPage({ data: libraries }) {
     const { register, handleSubmit, reset } = useForm();
@@ -47,7 +47,7 @@ function LibrariesPage({ data: libraries }) {
 
     const onSubmit = library => {
         reset();
-        dispatch(addLibrary(library))
+        dispatch(addLibrary(library));
         setShowModal(false);
     };
 
