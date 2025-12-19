@@ -8,30 +8,53 @@ import { LibraryBig, MapPin, Plus, Search } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { addLibrary } from "@/features/librarySlice";
+import z from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 
-function LibrariesPage({ data: libraries }) {
-    const { register, handleSubmit, reset } = useForm();
+// type LibrariesPageProps = { data: any };
+
+const librarySchema = z.object({
+    name: z.string().min(1, "Name is required"),
+    address: z.string().min(1, "Address is required"),
+});
+
+type FormFields = z.infer<typeof librarySchema>;
+
+function LibrariesPage({ data: libraries }: { data: any }) {
+    const { register, handleSubmit, reset } = useForm<FormFields>({
+        resolver: zodResolver(librarySchema),
+    });
     const [searchParams, setSearchParams] = useSearchParams();
     const [searchedLibs, setSearchedLibs] = useState(libraries);
     const [search, setSearch] = useState("");
     const [showModal, setShowModal] = useState(false);
-    const modalForm = useRef(null);
+    // const modalForm = useRef(null);
+    const modalForm = useRef<HTMLFormElement | null>(null);
     const [showRadio, setShowRadio] = useState(false);
     const radio = useRef(null);
     const dispatch = useDispatch();
 
-    const addresses = new Set(libraries.map(lib => lib.address));
+    type Library = { name: string; address: string; book?: string[] };
+    console.log({ libraries });
+
+    // const addresses = libraries.map((lib: Library)=> lib.address)
+    // const addresses = new Set(libraries.map((lib: Library) => lib.address));
+    const addresses = libraries.reduce((prev: string[], lib: Library) => {
+        !prev.includes(lib.address) && prev.push(lib.address);
+        return prev;
+    }, []);
+    console.log({ addresses });
     const addressParam = searchParams.get("address");
     const filteredLibs = !addressParam
         ? [...searchedLibs]
-        : searchedLibs.filter(lib => lib.address === addressParam);
+        : searchedLibs.filter((lib: Library) => lib.address === addressParam);
 
     useEffect(() => {
         console.log("libraries useEffect");
-        const clickHandler = e => {
+        const clickHandler = (e: MouseEvent) => {
             // console.log("Modal Closed1");
             // console.log(modalForm.current, { showModal }, e.target);
-            !modalForm?.current?.contains(e.target) && setShowModal(false);
+            !modalForm?.current?.contains(e.target as Node) && setShowModal(false);
         };
         document.addEventListener("mouseup", clickHandler);
         return () => document.removeEventListener("mouseup", clickHandler);
@@ -45,20 +68,21 @@ function LibrariesPage({ data: libraries }) {
     //     searchHandler();
     // }, [searchParams]);
 
-    const onSubmit = library => {
+    const onSubmit = (library: { name: string; address: string }) => {
+        console.log({ library });
         reset();
         dispatch(addLibrary(library));
         setShowModal(false);
     };
 
     const searchHandler = () => {
-        const newLibraries = libraries.filter(lib =>
+        const newLibraries = libraries.filter((lib: Library) =>
             lib.name.toLocaleLowerCase().includes(search.toLocaleLowerCase())
         );
         setSearchedLibs(newLibraries);
     };
 
-    const locationHandler = address => {
+    const locationHandler = (address: string) => {
         searchParams.set("address", address);
         setSearchParams(searchParams);
     };
@@ -97,16 +121,16 @@ function LibrariesPage({ data: libraries }) {
                                 className="flex flex-col bg-fg2 py-3 px-1 w-max rounded-sm absolute left-72 top-10"
                                 ref={radio}
                             >
-                                {[...addresses].map(address => (
+                                {[...addresses].map((address, id) => (
                                     <label
-                                        key={address}
-                                        htmlFor={address}
+                                        key={id.toString()}
+                                        htmlFor={id.toString()}
                                         className="hover:bg-[#c16598ee] cursor-pointer rounded-sm pl-2 pr-8"
                                         onClick={() => locationHandler(address)}
                                     >
                                         <input
                                             type="radio"
-                                            id={address}
+                                            id={id.toString()}
                                             name="addresses"
                                             className="mr-2"
                                         />
@@ -163,7 +187,7 @@ function LibrariesPage({ data: libraries }) {
                 </div>
             </div>
             <div className="grid grid-cols-4 gap-10 justify-items-center">
-                {filteredLibs.map((lib, index) => (
+                {filteredLibs.map((lib: Library, index: number) => (
                     <LibraryCard
                         // key={library.id}
                         key={index}

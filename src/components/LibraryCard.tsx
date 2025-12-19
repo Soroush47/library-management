@@ -13,7 +13,15 @@ import { useDispatch } from "react-redux";
 import { deleteLibrary } from "@/features/librarySlice";
 import { TableOfContents } from "lucide-react";
 
-function LibraryCard({ data: { name, address }, id }) {
+type LibraryCarsProps = {
+    data: {
+        name: string;
+        address: string;
+    };
+    id: number;
+};
+
+function LibraryCard({ data: { name, address }, id }: LibraryCarsProps) {
     const navigate = useNavigate();
     const dispatch = useDispatch();
 

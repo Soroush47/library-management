@@ -10,13 +10,14 @@ import { store } from "./app/store.ts";
 const queryClient = new QueryClient();
 
 createRoot(document.getElementById("root")!).render(
-    // <StrictMode>
-    <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-            <Provider store={store}>
-                <App />
-            </Provider>
-        </BrowserRouter>
-    </QueryClientProvider>
-    // </StrictMode>
+    <StrictMode>
+        <QueryClientProvider client={queryClient}>
+            <BrowserRouter>
+                <Provider store={store}>
+                    <App />
+                </Provider>
+            </BrowserRouter>
+        </QueryClientProvider>
+        //{" "}
+    </StrictMode>
 );
